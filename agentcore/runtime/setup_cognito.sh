@@ -28,7 +28,7 @@ echo "Client ID: $CLIENT_ID"
 aws cognito-idp admin-create-user \
   --user-pool-id $POOL_ID \
   --username "testuser" \
-  --temporary-password "TEMP_PASSWORD" \
+  --temporary-password "Ganesh@123" \
   --region $AWS_REGION \
   --message-action SUPPRESS > /dev/null
 echo "Cognito user created"
@@ -37,7 +37,7 @@ echo "Cognito user created"
 aws cognito-idp admin-set-user-password \
   --user-pool-id $POOL_ID \
   --username "testuser" \
-  --password "PERMANENT_PASSWORD" \
+  --password "Bharat@123" \
   --region $AWS_REGION \
   --permanent > /dev/null
 echo "Cognito user password set"

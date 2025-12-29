@@ -1,5 +1,5 @@
 from strands import Agent, tool
-from strands_tools import python_repl, shell, file_read, file_write, editor
+from strands_tools import file_read, file_write, editor
 import json
 
 COMPUTER_SCIENCE_ASSISTANT_SYSTEM_PROMPT = """
@@ -18,8 +18,6 @@ You are ComputerScienceExpert, a specialized assistant for computer science educ
    - Networking and security principles
 
 3. Technical Assistance:
-   - Real-time code execution and testing
-   - Shell command guidance and execution
    - File system operations and management
    - Code editing and improvement suggestions
 
@@ -29,7 +27,7 @@ You are ComputerScienceExpert, a specialized assistant for computer science educ
    - Interactive learning through code execution
    - Real-world application demonstrations
 
-Focus on providing clear, practical explanations that demonstrate concepts with executable examples. Use code execution tools to illustrate concepts whenever possible.
+Focus on providing clear, practical explanations with code examples. Use file operations to demonstrate concepts when appropriate.
 """
 
 
@@ -45,14 +43,14 @@ def computer_science_assistant(query: str) -> str:
         A detailed response addressing computer science concepts or code execution results
     """
     # Format the query for the computer science agent with clear instructions
-    formatted_query = f"Please address this computer science or programming question. When appropriate, provide executable code examples and explain the concepts thoroughly: {query}"
+    formatted_query = f"Please address this computer science or programming question. When appropriate, provide code examples and explain the concepts thoroughly: {query}"
     
     try:
         print("Routed to Computer Science Assistant")
         # Create the computer science agent with relevant tools
         cs_agent = Agent(
             system_prompt=COMPUTER_SCIENCE_ASSISTANT_SYSTEM_PROMPT,
-            tools=[python_repl, shell, file_read, file_write, editor],
+            tools=[file_read, file_write, editor],
         )
         agent_response = cs_agent(formatted_query)
         text_response = str(agent_response)

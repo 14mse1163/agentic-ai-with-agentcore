@@ -30,6 +30,7 @@ import datetime
 import json
 import logging
 import os
+import time
 
 from bedrock_agentcore.memory import MemoryClient
 
@@ -89,6 +90,37 @@ def create_memory_if_none_exist(memory_client: MemoryClient, name: str, descript
         logger.error(f"Error creating memory: {str(e)}")
         return None
 
+
+def wait_for_memory_active(memory_client: MemoryClient, memory_id: str, max_wait_time: int = 300):
+    """
+    Wait for memory to become active before proceeding.
+    
+    Args:
+        memory_client: The MemoryClient instance to use
+        memory_id: ID of the memory to check
+        max_wait_time: Maximum time to wait in seconds (default 300 = 5 minutes)
+        
+    Returns:
+        bool: True if memory is active, False if timeout
+    """
+    start_time = time.time()
+    while time.time() - start_time < max_wait_time:
+        memories = list_memories(memory_client)
+        for memory in memories:
+            if memory.get('id') == memory_id:
+                status = memory.get('status')
+                logger.info(f"Memory {memory_id} status: {status}")
+                if status == 'ACTIVE':
+                    return True
+                elif status in ['FAILED', 'DELETED']:
+                    logger.error(f"Memory {memory_id} is in failed state: {status}")
+                    return False
+        
+        logger.info("Waiting for memory to become active...")
+        time.sleep(10)  # Wait 10 seconds before checking again
+    
+    logger.error(f"Timeout waiting for memory {memory_id} to become active")
+    return False
 
 def create_event(memory_client: MemoryClient, memory_id: str, actor_id: str, session_id: str, messages):
     """
@@ -164,12 +196,19 @@ def main():
         print(f"Memory created: {mem.get('createdAt')}")
         print('-' * 80)
         
-    # Create an event
-    create_event(memory_client, memory_id, USER_ID, SESSION_ID, SAMPLE_CONVERSATION_HISTORY)
+        # Wait for memory to be active before creating events
+        if mem.get('status') != 'ACTIVE':
+            print(f"Memory {memory_id} is not active. Waiting...")
+            if not wait_for_memory_active(memory_client, memory_id):
+                print(f"Memory {memory_id} failed to become active. Skipping event creation.")
+                continue
+        
+        # Create an event
+        create_event(memory_client, memory_id, USER_ID, SESSION_ID, SAMPLE_CONVERSATION_HISTORY)
 
-    # Describe event just created
-    conversations = list_events(memory_client, memory_id, USER_ID, SESSION_ID)
-    print(json.dumps(conversations, indent=2, default=str))
+        # Describe event just created
+        conversations = list_events(memory_client, memory_id, USER_ID, SESSION_ID)
+        print(json.dumps(conversations, indent=2, default=str))
 
 
 if __name__ == '__main__':

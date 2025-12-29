@@ -28,6 +28,9 @@ from pathlib import Path
 from strands import Agent
 from strands.models import BedrockModel
 from strands_tools import memory, use_agent
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Set knowledge base ID (can be overridden by environment variable)
 DEFAULT_KB_ID = "demokb123"

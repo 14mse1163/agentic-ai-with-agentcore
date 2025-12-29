@@ -3,6 +3,8 @@ import sys
 import boto3
 from botocore.exceptions import ClientError
 from pprint import pprint
+from dotenv import load_dotenv
+load_dotenv()
 
 # Setup path for agentcore_utils
 if '__file__' in globals():

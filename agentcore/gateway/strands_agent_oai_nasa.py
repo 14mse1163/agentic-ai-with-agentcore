@@ -4,6 +4,8 @@ from strands.models import BedrockModel
 from mcp.client.streamable_http import streamablehttp_client 
 from strands.tools.mcp.mcp_client import MCPClient
 from strands import Agent
+from dotenv import load_dotenv
+load_dotenv()
 
 def create_streamable_http_transport():
     gatewayURL = os.environ.get('GATEWAY_URL')

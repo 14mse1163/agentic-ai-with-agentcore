@@ -13,3 +13,7 @@ tqdm
 uv
 strands-agents[litellm]
 ddgs
+strands-agents-tools
+bedrock-agentcore
+bedrock-agentcore-starter-toolkit
+

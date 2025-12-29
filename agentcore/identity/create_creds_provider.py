@@ -1,5 +1,8 @@
 import os
+from dotenv import load_dotenv
 from bedrock_agentcore.services.identity import IdentityClient
+
+load_dotenv()
 
 api_key = os.getenv("OPENAI_API_KEY", "")
 aws_region = os.getenv("AWS_REGION", "us-west-2")
